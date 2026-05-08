@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>VIP Account Manager</title>
+<style>
+  :root{
+    --bg:#050a14;
+    --bg2:#0d1830;
+    --panel:rgba(255,255,255,.08);
+    --panel2:rgba(255,255,255,.14);
+    --text:#f5f7ff;
+    --muted:rgba(245,247,255,.66);
+    --border:rgba(255,255,255,.16);
+    --shadow:0 18px 46px rgba(0,0,0,.28);
+    --chip:rgba(255,255,255,.08);
+    --success:#41d59a;
+    --danger:#ff6d82;
+    --warning:#f2c94c;
+    --info:#6fd1ff;
+    --radius:20px;
+    --blur:16px;
+  }
+  [data-theme="light"]{
+    --bg:#e9eff8;
+    --bg2:#fcfeff;
+    --panel:rgba(255,255,255,.62);
+    --panel2:rgba(255,255,255,.86);
+    --text:#0f172a;
+    --muted:rgba(15,23,42,.62);
+    --border:rgba(15,23,42,.10);
+    --shadow:0 18px 46px rgba(15,23,42,.12);
+    --chip:rgba(15,23,42,.05);
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(900px 600px at 12% 12%, rgba(99,102,241,.24), transparent 45%),
+      radial-gradient(900px 600px at 88% 16%, rgba(236,72,153,.18), transparent 42%),
+      radial-gradient(900px 700px at 50% 100%, rgba(16,185,129,.12), transparent 46%),
+      linear-gradient(180deg,var(--bg),var(--bg2));
+    overflow:hidden;
+  }
+
+  button,input,textarea{font:inherit;color:inherit}
+  .icon{
+    width:17px;height:17px;
+    display:inline-block;
+    vertical-align:-3px;
+    fill:currentColor;
+    flex:none;
+  }
+
+  .app{
+    height:100vh;
+    padding:10px;
+    display:grid;
+    grid-template-columns:minmax(320px,360px) 1fr;
+    gap:10px;
+  }
+
+  .glass{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    backdrop-filter:blur(var(--blur)) saturate(160%);
+    -webkit-backdrop-filter:blur(var(--blur)) saturate(160%);
+    overflow:hidden;
+  }
+
+  .sidebar{
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+  }
+
+  .sidebar-head{
+    padding:12px;
+    border-bottom:1px solid var(--border);
+    background:linear-gradient(180deg,var(--panel2),var(--panel));
+  }
+
+  .brand{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    margin-bottom:10px;
+  }
+  .brand h1{
+    margin:0;
+    font-size:16px;
+    letter-spacing:.2px;
+  }
+
+  .badge{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    padding:5px 9px;
+    border-radius:999px;
+    border:1px solid var(--border);
+    background:var(--chip);
+    font-size:11px;
+    color:var(--muted);
+    white-space:nowrap;
+  }
+
+  .toolbar{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+  }
+
+  .mini{
+    border:1px solid var(--border);
+    background:var(--panel);
+    box-shadow:none;
+    border-radius:12px;
+    cursor:pointer;
+    padding:7px 9px;
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    font-size:11px;
+    transition:.16s ease;
+    white-space:nowrap;
+  }
+  .mini:hover{transform:translateY(-1px);background:var(--panel2)}
+  .mini:active{transform:translateY(0)}
+  .success{color:var(--success)}
+  .danger{color:var(--danger)}
+  .warning{color:var(--warning)}
+  .info{color:var(--info)}
+
+  .stats-wrap{
+    margin-top:10px;
+    display:grid;
+    gap:8px;
+  }
+  .stat-row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+  }
+  .stat-box{
+    border:1px solid var(--border);
+    background:rgba(255,255,255,.05);
+    border-radius:16px;
+    padding:12px;
+    min-width:0;
+  }
+  .stat-label{font-size:11px;color:var(--muted);margin-bottom:4px}
+  .stat-value{font-size:22px;font-weight:900;line-height:1.05}
+  .stat-sub{margin-top:4px;font-size:11px;color:var(--muted)}
+
+  .account-list{
+    flex:1;
+    overflow:auto;
+    padding:8px;
+    display:grid;
+    gap:8px;
+    min-height:0;
+  }
+
+  .empty-state{
+    padding:18px 12px;
+    text-align:center;
+    color:var(--muted);
+    border:1px dashed var(--border);
+    border-radius:14px;
+    background:rgba(255,255,255,.04);
+    font-size:13px;
+  }
+
+  .account-item{
+    position:relative;
+    display:grid;
+    gap:8px;
+    width:100%;
+    text-align:left;
+    border:1px solid var(--border);
+    background:rgba(255,255,255,.05);
+    border-radius:15px;
+    padding:10px 10px 10px 14px;
+    transition:.16s ease;
+    overflow:hidden;
+    cursor:pointer;
+    box-shadow:none;
+  }
+  .account-item::before{
+    content:"";
+    position:absolute;
+    left:0;top:0;bottom:0;width:4px;
+    background:linear-gradient(180deg,var(--accent1,#fff),var(--accent2,#999));
+  }
+  .account-item.active{
+    background:linear-gradient(135deg, rgba(255,255,255,.18), rgba(255,255,255,.07));
+  }
+  [data-theme="light"] .account-item.active{
+    background:linear-gradient(135deg, rgba(15,23,42,.08), rgba(255,255,255,.72));
+  }
+
+  .item-top{
+    display:flex;
+    justify-content:space-between;
+    gap:8px;
+    align-items:flex-start;
+  }
+  .item-name{
+    font-weight:800;
+    line-height:1.2;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    min-width:0;
+    font-size:13px;
+  }
+  .drag-handle{
+    border:none;background:transparent;cursor:grab;color:var(--muted);padding:0;box-shadow:none
+  }
+
+  .item-sub{
+    display:flex;
+    gap:7px;
+    flex-wrap:wrap;
+    align-items:center;
+    min-width:0;
+  }
+  .chip{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    border:1px solid var(--border);
+    background:var(--chip);
+    border-radius:999px;
+    padding:4px 8px;
+    font-size:11px;
+    white-space:nowrap;
+    max-width:100%;
+  }
+  .chip .ellipsis{
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:122px;
+  }
+
+  .main{overflow:auto;min-width:0}
+  .panel{
+    min-height:100%;
+    display:flex;
+    flex-direction:column;
+  }
+  .panel-head{
+    padding:14px;
+    border-bottom:1px solid var(--border);
+    background:linear-gradient(180deg,var(--panel2),var(--panel));
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+    align-items:flex-start;
+  }
+  .panel-head h2{margin:0;font-size:18px;line-height:1.2}
+  .panel-head p{margin:4px 0 0;color:var(--muted);font-size:12px}
+  .panel-actions{display:flex;flex-wrap:wrap;gap:7px}
+
+  .content{
+    padding:14px;
+    display:grid;
+    grid-template-columns:1fr;
+    gap:12px;
+    min-width:0;
+    flex:1;
+    align-content:start;
+  }
+
+  .card{
+    border-radius:18px;
+    border:1px solid var(--border);
+    background:var(--panel);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    min-width:0;
+    backdrop-filter:blur(var(--blur)) saturate(160%);
+    -webkit-backdrop-filter:blur(var(--blur)) saturate(160%);
+  }
+  .card-head{
+    padding:12px 14px;
+    border-bottom:1px solid var(--border);
+    background:rgba(255,255,255,.06);
+    display:flex;
+    justify-content:space-between;
+    gap:8px;
+    align-items:center;
+  }
+  .card-head h3{margin:0;font-size:14px}
+  .card-body{padding:12px}
+
+  .info-grid{display:grid;gap:10px}
+  .info-row{
+    display:grid;
+    grid-template-columns:22px 1fr;
+    gap:8px;
+    align-items:start;
+    padding:10px;
+    border:1px solid var(--border);
+    background:rgba(255,255,255,.05);
+    border-radius:14px;
+    min-width:0;
+  }
+  .info-row .label{font-size:11px;color:var(--muted);margin-bottom:3px}
+  .info-row .value{font-weight:800;word-break:break-word;font-size:13px}
+  .value-wrap{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    min-width:0;
+  }
+  .value-wrap .value{min-width:0;overflow-wrap:anywhere}
+  .divider{
+    height:1px;
+    background:var(--border);
+    opacity:.24;
+    margin:8px 0;
+  }
+  .small{font-size:11px;color:var(--muted)}
+  .empty-main{
+    padding:24px 12px;
+    text-align:center;
+    color:var(--muted);
+    font-size:13px;
+  }
+  .empty-main strong{color:var(--text)}
+
+  .modal{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.56);
+    backdrop-filter:blur(10px);
+    -webkit-backdrop-filter:blur(10px);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:8px;
+    z-index:60;
+  }
+  .modal.open{display:flex}
+  .modal-card{
+    width:min(520px,100%);
+    max-height:calc(100vh - 16px);
+    overflow:hidden;
+    border-radius:18px;
+    border:1px solid var(--border);
+    background:var(--panel);
+    box-shadow:var(--shadow);
+    animation:pop .18s ease;
+    display:flex;
+    flex-direction:column;
+  }
+  @keyframes pop{
+    from{transform:translateY(8px);opacity:.65}
+    to{transform:translateY(0);opacity:1}
+  }
+  .modal-head{
+    position:sticky;
+    top:0;
+    z-index:1;
+    padding:12px 14px;
+    border-bottom:1px solid var(--border);
+    background:rgba(255,255,255,.08);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+  }
+  .modal-head h3{margin:0;font-size:16px}
+  .modal-body{
+    padding:10px;
+    overflow:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+  .modal-actions{
+    padding:0 10px 10px;
+    display:flex;
+    justify-content:flex-end;
+    gap:7px;
+    flex-wrap:wrap;
+  }
+
+  .form-grid{display:grid;gap:8px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .group{
+    border:1px solid var(--border);
+    background:rgba(255,255,255,.04);
+    border-radius:15px;
+    padding:10px;
+    display:grid;
+    gap:7px;
+  }
+  input,textarea{
+    width:100%;
+    border:1px solid var(--border);
+    background:var(--panel);
+    border-radius:12px;
+    padding:10px 11px;
+    outline:none;
+    min-height:40px;
+  }
+  textarea{
+    resize:none;
+    min-height:82px;
+    line-height:1.45;
+  }
+  input::placeholder,textarea::placeholder{color:var(--muted)}
+  input:focus,textarea:focus{
+    border-color:var(--info);
+    box-shadow:0 0 0 3px rgba(111,209,255,.14);
+  }
+
+  .toast-wrap{
+    position:fixed;
+    right:12px;
+    bottom:12px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    z-index:80;
+  }
+  .toast{
+    background:rgba(15,23,42,.94);
+    color:#fff;
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:12px;
+    padding:10px 12px;
+    box-shadow:var(--shadow);
+    max-width:300px;
+    font-size:12px;
+    animation:toastIn .18s ease;
+  }
+  @keyframes toastIn{
+    from{transform:translateY(8px);opacity:0}
+    to{transform:translateY(0);opacity:1}
+  }
+
+  .hidden{display:none !important}
+
+  @media (max-width: 1100px){
+    body{overflow:auto}
+    .app{
+      height:auto;
+      min-height:100vh;
+      grid-template-columns:1fr;
+    }
+    .sidebar{
+      max-height:39vh;
+      min-height:280px;
+    }
+    .content{grid-template-columns:1fr}
+  }
+
+  @media (max-width: 640px){
+    .app{padding:8px;gap:8px}
+    .sidebar-head{padding:10px}
+    .panel-head{padding:12px}
+    .content{padding:12px}
+    .card-body{padding:12px}
+    .modal{padding:6px}
+    .modal-card{width:100%;max-height:calc(100vh - 12px)}
+    .modal-body{padding:8px}
+    .modal-actions{padding:0 8px 8px}
+    .row{grid-template-columns:1fr}
+    .panel-head h2{font-size:17px}
+    .chip .ellipsis{max-width:110px}
+    .sidebar{max-height:none}
+  }
+</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
+  <symbol id="i-add" viewBox="0 0 24 24"><path d="M11 5h2v14h-2zM5 11h14v2H5z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M12 12a5 5 0 100-10 5 5 0 000 10zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><path d="M8 8V6a2 2 0 012-2h8a2 2 0 012 2v8a2 2 0 01-2 2h-2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V10a2 2 0 012-2zm2 0h6a2 2 0 012 2v6h2V6h-8z"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M12 5c5.5 0 10 5 10 7s-4.5 7-10 7S2 14 2 12s4.5-7 10-7zm0 2c-4 0-7.7 3.3-8.6 5 .9 1.7 4.6 5 8.6 5s7.7-3.3 8.6-5c-.9-1.7-4.6-5-8.6-5zm0 2a3 3 0 110 6 3 3 0 010-6z"/></symbol>
+  <symbol id="i-hide" viewBox="0 0 24 24"><path d="M3.7 5.3l15 15-1.4 1.4-2.1-2.1c-1.6.9-3.5 1.4-5.2 1.4C4.5 21 2 12 2 12c.9-1.7 2.3-3.4 4.1-4.8L2.3 6.3zM12 7a5 5 0 015 5c0 .5-.1.9-.2 1.4l-1.6-1.6a3 3 0 00-3.9-3.9L9.7 6.5c.7-.3 1.4-.5 2.3-.5zm0 10a5 5 0 01-5-5c0-.5.1-.9.2-1.4l1.6 1.6A3 3 0 0012 15a3.1 3.1 0 001.4-.4l1.5 1.5c-.9.6-1.9.9-2.9.9z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M8 4h8l1 2h4v2H3V6h4zm1 5h2v8H9zm4 0h2v8h-2zM6 9h12l-1 11a2 2 0 01-2 2H9a2 2 0 01-2-2z"/></symbol>
+  <symbol id="i-theme" viewBox="0 0 24 24"><path d="M12 3a9 9 0 000 18 8.5 8.5 0 01-2-5.5A8.5 8.5 0 0012 3zm0 2a6.9 6.9 0 00-1.2 13.7A10.3 10.3 0 0112 5z"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 17.25V20h2.75l10-10-2.75-2.75zm14.71-8.04a1 1 0 000-1.42l-2.5-2.5a1 1 0 00-1.42 0l-1.2 1.2 3.92 3.92z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-grip" viewBox="0 0 24 24"><path d="M9 7h2v2H9zm4 0h2v2h-2zM9 11h2v2H9zm4 0h2v2h-2zM9 15h2v2H9zm4 0h2v2h-2z"/></symbol>
+</svg>
+
+<div class="app">
+  <aside class="sidebar glass">
+    <div class="sidebar-head">
+      <div class="brand">
+        <h1>VIP Account Manager</h1>
+        <span class="badge"><svg class="icon"><use href="#i-theme"></use></svg> Compact</span>
+      </div>
+      <div class="toolbar">
+        <button class="mini success" id="addBtn" type="button"><svg class="icon"><use href="#i-add"></use></svg> Add</button>
+        <button class="mini" id="themeBtn" type="button"><svg class="icon"><use href="#i-theme"></use></svg> Theme</button>
+      </div>
+
+      <div class="stats-wrap">
+        <div class="stat-row">
+          <div class="stat-box">
+            <div class="stat-label">Tổng tk</div>
+            <div class="stat-value" id="statTotal">0</div>
+            <div class="stat-sub">Đang lưu</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Đang chọn</div>
+            <div class="stat-value" id="statSelected">0</div>
+            <div class="stat-sub">Mục hiện tại</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="account-list" id="accountList"></div>
+  </aside>
+
+  <main class="main glass">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h2 id="detailTitle">Chưa có tài khoản nào được chọn</h2>
+          <p id="detailSubtitle">Chọn một mục ở danh sách bên trái để xem thông tin.</p>
+        </div>
+        <div class="panel-actions">
+          <button class="mini" id="copyUserBtn" type="button"><svg class="icon"><use href="#i-copy"></use></svg> User</button>
+          <button class="mini" id="copyPassBtn" type="button"><svg class="icon"><use href="#i-copy"></use></svg> Pass</button>
+          <button class="mini" id="copyCredBtn" type="button"><svg class="icon"><use href="#i-copy"></use></svg> U|P</button>
+          <button class="mini warning" id="editBtn" type="button"><svg class="icon"><use href="#i-edit"></use></svg> Edit</button>
+          <button class="mini danger" id="deleteBtn" type="button"><svg class="icon"><use href="#i-trash"></use></svg> Xóa</button>
+        </div>
+      </div>
+
+      <div class="content">
+        <section class="card">
+          <div class="card-head">
+            <h3>Thông tin tài khoản</h3>
+            <span class="small">localStorage</span>
+          </div>
+          <div class="card-body">
+            <div class="info-grid">
+              <div class="info-row">
+                <div><svg class="icon"><use href="#i-user"></use></svg></div>
+                <div><div class="label">Username</div><div class="value" id="usernameText">—</div></div>
+              </div>
+
+              <div class="info-row">
+                <div><svg class="icon"><use href="#i-hide"></use></svg></div>
+                <div>
+                  <div class="label">Password</div>
+                  <div class="value-wrap">
+                    <div class="value" id="passwordText">—</div>
+                    <button class="mini" id="toggleDetailPassBtn" type="button"><svg class="icon"><use href="#i-eye"></use></svg></button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="info-row">
+                <div><svg class="icon"><use href="#i-edit"></use></svg></div>
+                <div><div class="label">Ghi chú</div><div class="value" id="noteText">—</div></div>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+            <div class="empty-main" id="emptyMain">
+              <strong>Chưa có tài khoản nào được chọn.</strong><br />
+              Bấm vào mục bên trái.
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="modal" id="editorModal" aria-hidden="true">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="modalTitle">Thêm tài khoản</h3>
+      <button class="mini" id="closeModalBtn" type="button"><svg class="icon"><use href="#i-close"></use></svg> Đóng</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="group">
+          <div class="row">
+            <div>
+              <div class="small">Username</div>
+              <input id="usernameInput" placeholder="Nhập username" />
+            </div>
+            <div>
+              <div class="small">Password</div>
+              <input id="passwordInput" type="password" placeholder="Nhập password" />
+            </div>
+          </div>
+
+          <div>
+            <div class="small">Ghi chú</div>
+            <textarea id="noteInput" placeholder="Nhập ghi chú..."></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="mini" id="cancelModalBtn" type="button"><svg class="icon"><use href="#i-close"></use></svg> Hủy</button>
+      <button class="mini success" id="saveBtn" type="button"><svg class="icon"><use href="#i-add"></use></svg> Lưu</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="confirmModal" aria-hidden="true">
+  <div class="modal-card" style="width:min(420px,100%)">
+    <div class="modal-head">
+      <h3>Xóa tài khoản</h3>
+      <button class="mini" id="closeConfirmBtn" type="button"><svg class="icon"><use href="#i-close"></use></svg></button>
+    </div>
+    <div class="modal-body">
+      <div id="confirmText" style="font-weight:700;line-height:1.5">Bạn có muốn xóa tài khoản này không?</div>
+    </div>
+    <div class="modal-actions">
+      <button class="mini" id="cancelConfirmBtn" type="button">Không</button>
+      <button class="mini danger" id="acceptConfirmBtn" type="button"><svg class="icon"><use href="#i-trash"></use></svg> Có</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'vip_account_manager_simple_v1';
+  const DEFAULTS = {
+    theme: 'dark',
+    selectedId: null,
+    showPassword: false,
+    accounts: []
+  };
+
+  const state = { ...DEFAULTS };
+  const ui = {};
+  let editingId = null;
+  let modalMode = 'create';
+  let dragId = null;
+  let confirmDeleteId = null;
+
+  const $ = (id) => document.getElementById(id);
+
+  function uid() {
+    return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+  }
+
+  function esc(v = '') {
+    return String(v)
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#39;');
+  }
+
+  function toast(message) {
+    const n = document.createElement('div');
+    n.className = 'toast';
+    n.textContent = message;
+    ui.toastWrap.appendChild(n);
+    setTimeout(() => {
+      n.style.transition = '.18s ease';
+      n.style.opacity = '0';
+      n.style.transform = 'translateY(8px)';
+      setTimeout(() => n.remove(), 180);
+    }, 1400);
+  }
+
+  function normalizeAccount(raw = {}) {
+    return {
+      id: raw.id || uid(),
+      username: raw.username || '',
+      password: raw.password || '',
+      note: raw.note || '',
+      updatedAt: raw.updatedAt || Date.now()
+    };
+  }
+
+  function loadState() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    try {
+      const parsed = JSON.parse(raw);
+      state.theme = parsed.theme === 'light' ? 'light' : 'dark';
+      state.selectedId = parsed.selectedId || null;
+      state.showPassword = !!parsed.showPassword;
+      state.accounts = Array.isArray(parsed.accounts) ? parsed.accounts.map(normalizeAccount) : [];
+    } catch {
+      Object.assign(state, DEFAULTS);
+    }
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state }));
+  }
+
+  function currentAccount() {
+    return state.accounts.find(x => x.id === state.selectedId) || null;
+  }
+
+  function copyText(text, message) {
+    const value = text ?? '';
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(value)
+        .then(() => toast(message))
+        .catch(() => fallbackCopy(value, message));
+    } else {
+      fallbackCopy(value, message);
+    }
+  }
+
+  function fallbackCopy(text, message) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      toast(message);
+    } catch {
+      toast('Không thể copy');
+    }
+    ta.remove();
+  }
+
+  function setModalFromItem(item) {
+    ui.usernameInput.value = item?.username || '';
+    ui.passwordInput.value = item?.password || '';
+    ui.noteInput.value = item?.note || '';
+    ui.passwordInput.type = 'password';
+  }
+
+  function openModal(mode = 'create') {
+    modalMode = mode;
+    const item = mode === 'edit' ? currentAccount() : null;
+    if (mode === 'edit' && !item) return toast('Chọn 1 tài khoản trước');
+    editingId = item?.id || null;
+    ui.modalTitle.textContent = mode === 'edit' ? 'Sửa tài khoản' : 'Thêm tài khoản';
+    setModalFromItem(item);
+    ui.editorModal.classList.add('open');
+    ui.editorModal.setAttribute('aria-hidden', 'false');
+    setTimeout(() => ui.usernameInput.focus(), 0);
+  }
+
+  function closeModal() {
+    ui.editorModal.classList.remove('open');
+    ui.editorModal.setAttribute('aria-hidden', 'true');
+  }
+
+  function openConfirm(text, id) {
+    confirmDeleteId = id;
+    ui.confirmText.textContent = text;
+    ui.confirmModal.classList.add('open');
+    ui.confirmModal.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeConfirm() {
+    confirmDeleteId = null;
+    ui.confirmModal.classList.remove('open');
+    ui.confirmModal.setAttribute('aria-hidden', 'true');
+  }
+
+  function readModal() {
+    return {
+      username: ui.usernameInput.value.trim(),
+      password: ui.passwordInput.value,
+      note: ui.noteInput.value.trim()
+    };
+  }
+
+  function saveFromModal() {
+    const data = readModal();
+    if (!data.username && !data.password && !data.note) {
+      toast('Nhập ít nhất 1 thông tin');
+      return;
+    }
+
+    if (modalMode === 'create') {
+      const item = normalizeAccount({ id: uid(), ...data, updatedAt: Date.now() });
+      state.accounts.unshift(item);
+      state.selectedId = item.id;
+      toast('Đã tạo tài khoản');
+    } else {
+      const item = state.accounts.find(x => x.id === editingId);
+      if (!item) return toast('Không tìm thấy dữ liệu');
+      Object.assign(item, data, { updatedAt: Date.now() });
+      state.selectedId = item.id;
+      toast('Đã lưu tài khoản');
+    }
+
+    saveState();
+    closeModal();
+    render();
+  }
+
+  function performDelete() {
+    if (!confirmDeleteId) return;
+    state.accounts = state.accounts.filter(x => x.id !== confirmDeleteId);
+    if (state.selectedId === confirmDeleteId) state.selectedId = null;
+    saveState();
+    closeConfirm();
+    render();
+    toast('Đã xóa tài khoản');
+  }
+
+  function renderStats() {
+    ui.statTotal.textContent = state.accounts.length;
+    ui.statSelected.textContent = currentAccount() ? '1' : '0';
+  }
+
+  function renderSidebar() {
+    ui.accountList.innerHTML = '';
+
+    if (!state.accounts.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-state';
+      empty.innerHTML = 'Chưa có dữ liệu. Bấm <b>Add</b> để tạo tài khoản đầu tiên.';
+      ui.accountList.appendChild(empty);
+      return;
+    }
+
+    state.accounts.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'account-item' + (item.id === state.selectedId ? ' active' : '');
+      card.draggable = true;
+
+      card.innerHTML = `
+        <div class="item-top">
+          <div class="item-name">${esc(item.username || 'Untitled')}</div>
+          <button class="drag-handle" type="button" title="Kéo để sắp xếp">
+            <svg class="icon"><use href="#i-grip"></use></svg>
+          </button>
+        </div>
+        <div class="item-sub">
+          <span class="chip">
+            <svg class="icon"><use href="#i-user"></use></svg>
+            <span class="ellipsis">${esc(item.username || '—')}</span>
+          </span>
+          <span class="chip">
+            <svg class="icon"><use href="#i-edit"></use></svg>
+            <span class="ellipsis">${esc(item.note || 'Không có ghi chú')}</span>
+          </span>
+        </div>
+      `;
+
+      card.addEventListener('click', () => {
+        state.selectedId = state.selectedId === item.id ? null : item.id;
+        saveState();
+        render();
+      });
+
+      card.addEventListener('dragstart', () => dragId = item.id);
+      card.addEventListener('dragover', e => e.preventDefault());
+      card.addEventListener('drop', e => {
+        e.preventDefault();
+        if (!dragId || dragId === item.id) return;
+        const from = state.accounts.findIndex(x => x.id === dragId);
+        const to = state.accounts.findIndex(x => x.id === item.id);
+        if (from < 0 || to < 0) return;
+        const [moved] = state.accounts.splice(from, 1);
+        state.accounts.splice(to, 0, moved);
+        dragId = null;
+        saveState();
+        render();
+      });
+
+      ui.accountList.appendChild(card);
+    });
+  }
+
+  function renderMain() {
+    const item = currentAccount();
+    const hasItem = !!item;
+    ui.emptyMain.classList.toggle('hidden', hasItem);
+
+    if (!item) {
+      ui.detailTitle.textContent = 'Chưa có tài khoản nào được chọn';
+      ui.detailSubtitle.textContent = 'Chọn một mục ở danh sách bên trái để xem thông tin.';
+      ui.usernameText.textContent = '—';
+      ui.passwordText.textContent = '—';
+      ui.noteText.textContent = '—';
+      return;
+    }
+
+    ui.detailTitle.textContent = item.username || 'Tài khoản';
+    ui.detailSubtitle.textContent = `Lưu localStorage • ${item.note || 'Không có ghi chú'}`;
+    ui.usernameText.textContent = item.username || '—';
+    ui.passwordText.textContent = state.showPassword ? (item.password || '—') : (item.password ? '••••••••' : '—');
+    ui.noteText.textContent = item.note || '—';
+  }
+
+  function renderThemeButton() {
+    ui.themeBtn.innerHTML = `<svg class="icon"><use href="#i-theme"></use></svg> ${state.theme === 'dark' ? 'Light' : 'Dark'}`;
+  }
+
+  function render() {
+    document.documentElement.setAttribute('data-theme', state.theme);
+    renderThemeButton();
+    renderStats();
+    renderSidebar();
+    renderMain();
+  }
+
+  function cacheDom() {
+    [
+      'themeBtn','addBtn','accountList','detailTitle','detailSubtitle',
+      'copyUserBtn','copyPassBtn','copyCredBtn','editBtn','deleteBtn',
+      'usernameText','passwordText','noteText','toggleDetailPassBtn','emptyMain',
+      'editorModal','modalTitle','closeModalBtn','cancelModalBtn','saveBtn','confirmModal',
+      'confirmText','closeConfirmBtn','cancelConfirmBtn','acceptConfirmBtn','toastWrap',
+      'usernameInput','passwordInput','noteInput','statTotal','statSelected'
+    ].forEach(id => ui[id] = $(id));
+  }
+
+  function setupEvents() {
+    ui.themeBtn.addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      render();
+    });
+
+    ui.addBtn.addEventListener('click', () => openModal('create'));
+
+    ui.editBtn.addEventListener('click', () => {
+      if (!currentAccount()) return toast('Chọn 1 tài khoản trước');
+      openModal('edit');
+    });
+
+    ui.deleteBtn.addEventListener('click', () => {
+      const item = currentAccount();
+      if (!item) return toast('Chọn 1 tài khoản trước');
+      openConfirm(`Bạn có muốn xóa tài khoản "${item.username || 'này'}" không?`, item.id);
+    });
+
+    ui.copyUserBtn.addEventListener('click', () => {
+      const item = currentAccount();
+      if (!item) return toast('Chọn 1 tài khoản trước');
+      copyText(item.username, 'Đã copy username');
+    });
+
+    ui.copyPassBtn.addEventListener('click', () => {
+      const item = currentAccount();
+      if (!item) return toast('Chọn 1 tài khoản trước');
+      copyText(item.password, 'Đã copy password');
+    });
+
+    ui.copyCredBtn.addEventListener('click', () => {
+      const item = currentAccount();
+      if (!item) return toast('Chọn 1 tài khoản trước');
+      copyText(`${item.username}|${item.password}`, 'Đã copy user|pass');
+    });
+
+    ui.toggleDetailPassBtn.addEventListener('click', () => {
+      state.showPassword = !state.showPassword;
+      saveState();
+      renderMain();
+    });
+
+    ui.closeModalBtn.addEventListener('click', closeModal);
+    ui.cancelModalBtn.addEventListener('click', closeModal);
+    ui.editorModal.addEventListener('click', e => { if (e.target === ui.editorModal) closeModal(); });
+    ui.saveBtn.addEventListener('click', saveFromModal);
+
+    ui.closeConfirmBtn.addEventListener('click', closeConfirm);
+    ui.cancelConfirmBtn.addEventListener('click', closeConfirm);
+    ui.acceptConfirmBtn.addEventListener('click', performDelete);
+    ui.confirmModal.addEventListener('click', e => { if (e.target === ui.confirmModal) closeConfirm(); });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeModal();
+        closeConfirm();
+      }
+    });
+  }
+
+  function init() {
+    cacheDom();
+    loadState();
+    setupEvents();
+    render();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
